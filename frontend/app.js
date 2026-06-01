@@ -85,9 +85,44 @@ async function sendMessage(text) {
   addMessage("user", text);
   history.push({ role: "user", content: text });
 
-  const bubble = addMessage("assistant", "");
-  bubble.classList.add("cursor");
-  let answer = "";
+  // Bubbles are created lazily so events render in chronological order:
+  // preamble text -> tool calls -> final answer, each in its own block.
+  let bubble = null;
+  let bubbleText = "";
+  let finalAnswer = "";
+
+  function startBubble() {
+    bubble = addMessage("assistant", "");
+    bubble.classList.add("cursor");
+    bubbleText = "";
+  }
+  function endBubble() {
+    if (bubble) {
+      bubble.classList.remove("cursor");
+      if (!bubbleText.trim()) bubble.closest(".msg").remove();
+      bubble = null;
+    }
+  }
+
+  function handleEvent(event) {
+    if (event.type === "token") {
+      if (!bubble) startBubble();
+      bubbleText += event.content;
+      finalAnswer += event.content;
+      bubble.textContent = bubbleText;
+      scrollToBottom();
+    } else if (event.type === "tool_call") {
+      endBubble();
+      const args = escapeHtml(JSON.stringify(event.arguments));
+      addToolEvent(`<span class="tname">⚙ ${escapeHtml(event.name)}</span>(${args})`);
+    } else if (event.type === "tool_result") {
+      addToolEvent(`<span class="tname">↳ ${escapeHtml(event.name)}</span> → ${escapeHtml(event.result)}`);
+    } else if (event.type === "error") {
+      endBubble();
+      const err = addMessage("assistant", event.message);
+      err.classList.add("error");
+    }
+  }
 
   try {
     const res = await fetch("/api/chat", {
@@ -109,36 +144,19 @@ async function sendMessage(text) {
       for (const frame of frames) {
         const line = frame.trim();
         if (!line.startsWith("data:")) continue;
-        const event = JSON.parse(line.slice(5).trim());
-        handleEvent(event, bubble, (t) => (answer = t));
+        handleEvent(JSON.parse(line.slice(5).trim()));
       }
     }
   } catch (err) {
+    if (!bubble) startBubble();
     bubble.classList.add("error");
     bubble.textContent = "Connection error: " + err.message;
   } finally {
-    bubble.classList.remove("cursor");
-    if (answer.trim()) history.push({ role: "assistant", content: answer });
+    endBubble();
+    if (finalAnswer.trim()) history.push({ role: "assistant", content: finalAnswer });
     streaming = false;
     els.send.disabled = false;
     els.input.focus();
-  }
-
-  // handleEvent needs access to the running answer via closure trick above
-  function handleEvent(event, bubble, setAnswer) {
-    if (event.type === "token") {
-      answer += event.content;
-      bubble.textContent = answer;
-      scrollToBottom();
-    } else if (event.type === "tool_call") {
-      const args = escapeHtml(JSON.stringify(event.arguments));
-      addToolEvent(`<span class="tname">⚙ ${escapeHtml(event.name)}</span>(${args})`);
-    } else if (event.type === "tool_result") {
-      addToolEvent(`<span class="tname">↳ ${escapeHtml(event.name)}</span> → ${escapeHtml(event.result)}`);
-    } else if (event.type === "error") {
-      bubble.classList.add("error");
-      bubble.textContent = event.message;
-    }
   }
 }
 

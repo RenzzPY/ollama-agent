@@ -1,0 +1,8 @@
+Project: Ollama Agent
+Owner: Renzz
+
+TODO:
+- Try the calculator tool with a big multiplication.
+- Ask the agent to read this file and summarize it.
+
+Secret number for testing: 42

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ollama Agent</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Ollama Agent</h1>
+        </div>
+        <div class="controls">
+          <label for="model">Model</label>
+          <select id="model"></select>
+          <button id="clear" title="Clear conversation">Clear</button>
+        </div>
+      </header>
+
+      <main id="messages" class="messages">
+        <div class="welcome">
+          <h2>Local AI Agent</h2>
+          <p>Powered by Ollama. It can use tools: calculator, date/time, and file reading.</p>
+          <div class="suggestions">
+            <button class="chip">What is 1234 * 5678?</button>
+            <button class="chip">What's the current date and time?</button>
+            <button class="chip">List the files in the workspace</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="composer">
+        <textarea
+          id="input"
+          rows="1"
+          placeholder="Ask anything…  (Enter to send, Shift+Enter for newline)"
+        ></textarea>
+        <button id="send">Send</button>
+      </footer>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

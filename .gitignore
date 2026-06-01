@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Env / local
+.env
+backend/.env
+
+# Workspace (agent sandbox) — keep the folder, ignore contents except samples
+backend/workspace/*
+!backend/workspace/README.md
+!backend/workspace/notes.txt
+
+# OS
+.DS_Store

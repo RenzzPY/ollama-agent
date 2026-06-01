@@ -42,7 +42,7 @@ until the model returns a plain answer — all streamed back to the UI as events
    ollama pull llama3.2:3b   # a tool-calling capable model
    ```
    (`ollama serve` runs automatically as a service after install.)
-2. **Python 3.10+**
+2. **Python 3.10+** with the `venv` module (on Debian/Ubuntu: `sudo apt install -y python3-venv`)
 
 ## Quick start
 

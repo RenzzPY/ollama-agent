@@ -4,9 +4,17 @@ set -euo pipefail
 
 cd "$(dirname "$0")/backend"
 
-# Create a virtualenv on first run.
-if [ ! -d ".venv" ]; then
+# Create a virtualenv on first run. Check for the activate script (not just the
+# directory) so a broken/partial .venv from a previous failed run is recreated.
+if [ ! -f ".venv/bin/activate" ]; then
+  if ! python3 -c "import ensurepip" >/dev/null 2>&1; then
+    echo "ERROR: Python's venv module is unavailable (ensurepip missing)." >&2
+    echo "Install it, then re-run:" >&2
+    echo "  sudo apt install -y python3-venv   # or python3.X-venv matching your Python" >&2
+    exit 1
+  fi
   echo "Creating virtualenv..."
+  rm -rf .venv
   python3 -m venv .venv
 fi
 
